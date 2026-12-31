@@ -30,7 +30,7 @@ To explore the original Agent Office session viewer, run `npm run demo` and open
 
 ## A live scheduling run
 
-A scheduling function for Gravity Desk had to find the nearest free half hour. The first version passed all 22 examples. The reviewer found that a JavaScript array with an overridden method could hide a booking. The revised function passed the tests and review. A [device check](src/gravity.mjs) then confirmed that the installed app could preview, save and undo a block without moving the existing event.
+The [slot finder](https://github.com/crunchhamburger/Dayfold/blob/main/planner/public/js/gravity-slot.js) in [Dayfold](https://github.com/crunchhamburger/Dayfold) finds the closest opening for a task. In this run, the task needed half an hour. The first version passed all 22 examples. The reviewer found that a JavaScript array with an overridden method could hide a booking. The revised function passed the tests and review. A [device check](src/gravity.mjs) then confirmed that the installed app could preview, save and undo a block without moving the existing event.
 
 <details>
 <summary>View the two attempts and final checks</summary>
