@@ -1,4 +1,6 @@
-# Agent Office
+# Atlas
+
+![An installed Atlas workspace showing token usage from a verified assignment](images/token-usage.png)
 
 [Open the live workspace](http://127.0.0.1:49321/office?view=atlas) on a paired Mac. The Air reads the M4’s task ledger. If you see a pairing screen, open **Agent Office** from the Mac launcher. It starts the local service if needed and opens the workspace in the default browser.
 

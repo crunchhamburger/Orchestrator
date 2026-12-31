@@ -12,7 +12,8 @@
     "test": "node --test test/*.test.mjs",
     "check": "node bin/doctor.mjs",
     "backup": "node bin/backup.mjs",
-    "demo": "node agent-office/server.mjs --demo"
+    "demo": "node agent-office/server.mjs --demo",
+    "atlas": "node bin/atlas-demo.mjs"
   },
   "devDependencies": {
     "@playwright/mcp": "0.0.88",

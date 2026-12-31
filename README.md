@@ -1,42 +1,43 @@
 # Orchestrator
 
-I built Orchestrator to answer a question I kept running into when using several coding agents at once. **When an agent says it’s done, what actually passed, and which version did it test?**
+A local workspace for coordinating coding agents across Macs. Assign a task, follow the handoffs and see which exact revision passed independent review and sandbox tests.
 
-Orchestrator sends an approved task to a writer, asks a different model to review the code, and runs the examples in a sandbox. It records all three against the same revision. If the code changes, the previous review and test results no longer count.
+![Atlas shows Claude Code, GPT review, sandbox results and the device check for a simulated task](docs/images/atlas.png)
 
-![Fleet showing 15 simulated agent sessions across four projects](docs/fleet.png)
+[Quick start](#quick-start) · [Architecture](#architecture) · [Fleet](docs/fleet.md) · [Atlas](docs/atlas.md) · [Tests](#tests)
 
-*Fleet, running on sample data. Expand a team to follow its agents side by side.*
+## Quick start
 
-## A bug that passed 22 tests
-
-I used Orchestrator to build a function for my Mac planner that finds the nearest open half hour. Claude’s first version passed all 22 examples. GPT spotted a case where a JavaScript array with a custom method could make an occupied slot look empty. I reproduced the failure, had Claude revise the function, and verified the new version in the app by previewing, saving and undoing a calendar block.
-
-That’s why [independent review](src/reviewer.mjs), [sandbox results](src/verify.mjs) and [checks on the installed app](src/gravity.mjs) are separate steps.
-
-## Try it locally
-
-Use Node.js 24.14 or later. The sample viewer runs without API keys, model calls or access to your session history.
+Use Node.js 24.14 or later. The demos use sample data and require no API keys or model calls.
 
 ```sh
 git clone https://github.com/crunchhamburger/Orchestrator.git
 cd Orchestrator
-npm run demo
+npm run atlas
 ```
 
-Open [localhost:4377](http://localhost:4377) and select a worker to inspect its activity. The demo shows the original Agent Office session viewer with fictional tasks. Press Ctrl+C to stop it.
+Open [127.0.0.1:4378](http://127.0.0.1:4378). Select a step in **Atlas** to inspect the handoff, then open **Checks** to compare the results. Press Ctrl+C to stop the demo.
 
-## How the pieces fit together
+To explore the original Agent Office session viewer, run `npm run demo` and open [localhost:4377](http://localhost:4377).
 
-| Component | What it does |
-| --- | --- |
-| [Engine](src/engine.mjs) | Coordinates assignments, reviews and retries. |
-| [Ledger](src/ledger.mjs) | Stores work and usage locally in SQLite. |
-| [Evidence](src/evidence.mjs) | Checks which results still apply to the submitted revision. |
-| [Atlas](docs/atlas.md) | Replays one assignment, including handoffs, test results and token usage. |
-| [Fleet](docs/fleet.md) | Maps Claude Code and Codex sessions, their helpers and the assignment queue across projects. |
+## Architecture
 
-The live system is a personal setup built around two Macs. The full workflow uses local model CLIs, paired devices and a macOS sandbox. The operator guides assume an existing installation. This repository includes the connected viewer source under [agent-office](agent-office), with no device credentials, private logs or task database.
+[The engine](src/engine.mjs) routes approved work to a writer and a separate reviewer. A [sandbox](src/verify.mjs) runs the requested examples. The [ledger](src/ledger.mjs) stores the events and token counts in SQLite. [Evidence checks](src/evidence.mjs) tie each verdict to the submitted revision so an edit invalidates the previous result.
+
+**Atlas** follows one assignment from the initial brief to the device check. **Fleet** shows active sessions, their helpers and the tasks waiting for input across projects.
+
+![Fleet displays four sample projects with 15 sessions and their parent-child relationships](docs/images/fleet.png)
+
+## A live scheduling run
+
+A scheduling function for Gravity Desk had to find the nearest free half hour. The first version passed all 22 examples. The reviewer found that a JavaScript array with an overridden method could hide a booking. The revised function passed the tests and review. A [device check](src/gravity.mjs) then confirmed that the installed app could preview, save and undo a block without moving the existing event.
+
+<details>
+<summary>View the two attempts and final checks</summary>
+
+![Gravity Desk shows two attempts, 22 passing cases and the installed app check](docs/images/scheduling.png)
+
+</details>
 
 ## Tests
 
@@ -46,13 +47,10 @@ Run the standalone checks without installing dependencies.
 node --test test/fleetlayout.test.mjs test/fleetsessions.test.mjs test/gravity.test.mjs
 ```
 
-For the full suite on macOS, install Google Chrome and run the following.
+For the full suite on macOS with Google Chrome installed, run `npm ci` followed by `npm test`. Four repository tests require the original Agent Office Git history at a pinned revision. They skip unless `OFFICE_SOURCE` points to that checkout.
 
-```sh
-npm ci
-npm test
-```
+## Live setup
 
-The browser tests use simulated teams and local fixtures. Four checkout tests require the original Agent Office Git history at a pinned revision. They skip when that history is absent. Set `OFFICE_SOURCE` to the original checkout to include them.
+The live setup uses two paired Macs, locally installed model CLIs and the macOS sandbox. The [operator guides](docs/atlas.md) assume those devices are configured. The [viewer source](agent-office) ships with this repo. Device credentials, session logs and the task database stay on each machine.
 
-Font licenses are in [docs/fonts](docs/fonts).
+[Font licenses](docs/fonts)
