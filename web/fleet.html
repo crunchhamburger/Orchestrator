@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0c1018">
+  <title>Fleet · Agent Office</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/fleet.css">
+  <script type="module" src="/fleet.js"></script>
+</head>
+<body>
+<main id="fleet">
+  <header>
+    <div class="brand"><img src="/mark.svg" alt="" width="25" height="25"><span>Agent Office</span><i>/</i><h1>Fleet</h1></div>
+    <label class="search">
+      <span data-icon="search"></span>
+      <input id="search" type="search" aria-label="Search the fleet" placeholder="Find an agent, project or task" spellcheck="false" autocomplete="off" aria-keyshortcuts="Meta+k Control+k">
+      <kbd>⌘ K</kbd>
+    </label>
+    <div class="right">
+      <button id="sync" title="Refresh now" aria-label="Refresh fleet"><i class="dot"></i><span>Connecting</span></button>
+      <a id="office" class="action" href="/" aria-label="Open Agent Office"><span>Office</span><span data-icon="external"></span></a>
+    </div>
+  </header>
+  <div class="toolbar">
+    <div class="switch" id="source" role="group" aria-label="Source">
+      <button data-source="sessions" aria-pressed="true"><span data-icon="terminal"></span>Sessions</button>
+      <button data-source="jobs" aria-pressed="false"><span data-icon="layers"></span>Assignments</button>
+    </div>
+    <div class="tabs" id="filters" role="group" aria-label="Status">
+      <button data-filter="all" aria-pressed="true">All <b></b></button>
+      <button data-filter="working" aria-pressed="false"><i class="dot working"></i>Working <b></b></button>
+      <button data-filter="attention" aria-pressed="false"><i class="dot attention"></i>Needs you <b></b></button>
+    </div>
+    <div class="switch" id="mode" role="group" aria-label="Layout">
+      <button data-mode="tree" aria-label="Tree" aria-pressed="true"><span data-icon="branch"></span><span>Tree</span></button>
+      <button data-mode="list" aria-label="List" aria-pressed="false"><span data-icon="list"></span><span>List</span></button>
+    </div>
+  </div>
+  <div id="notice" role="status" hidden></div>
+  <section id="stage" aria-label="Fleet map">
+    <div id="viewport" tabindex="0" aria-label="Drag to pan, pinch or use plus and minus to zoom. Press zero to fit.">
+      <div id="scene"></div>
+    </div>
+    <div id="rows" hidden></div>
+    <div id="empty" role="status"><h2>Connecting to Agent Office…</h2></div>
+    <div id="tools" hidden>
+      <button id="out" aria-label="Zoom out" title="Zoom out (−)" data-icon="minus"></button>
+      <button id="zoom" aria-label="Actual size" title="Actual size">100%</button>
+      <button id="in" aria-label="Zoom in" title="Zoom in (+)" data-icon="plus"></button>
+      <button id="fit" aria-label="Fit fleet" title="Fit fleet (0)" data-icon="fit"></button>
+    </div>
+  </section>
+  <footer>
+    <div id="workers" aria-label="Assignment workers"></div>
+    <span id="summary"></span>
+  </footer>
+</main>
+<dialog id="detail" aria-labelledby="title">
+  <div class="window">
+    <div class="bar">
+      <span id="identity"></span>
+      <span id="status"></span>
+      <button id="close" aria-label="Close activity" title="Close (Esc)" data-icon="close" autofocus></button>
+    </div>
+    <div class="subject">
+      <div id="context"></div><h2 id="title"></h2>
+      <div id="related"></div>
+    </div>
+    <div class="logbar"><span data-icon="terminal"></span>Activity log<span id="logState"></span></div>
+    <div id="output" tabindex="0" role="region" aria-label="Activity log"></div>
+    <div id="panes" role="region" aria-label="Team activity" hidden></div>
+    <div class="buttons">
+      <button id="back" aria-label="Back to fleet"><span data-icon="back"></span>Back to fleet</button>
+      <button id="split" aria-pressed="false" class="action" hidden><span data-icon="panel"></span><span>Team logs</span></button>
+      <a id="record" class="action" target="_blank" rel="noopener">Open in Office<span data-icon="external"></span></a>
+      <button id="cmux" class="action" hidden><span data-icon="terminal"></span>Open in cmux</button>
+    </div>
+    <div id="feedback" role="status" hidden></div>
+  </div>
+</dialog>
+</body>
+</html>

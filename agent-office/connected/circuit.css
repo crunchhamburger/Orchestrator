@@ -1,0 +1,234 @@
+@font-face{font-family:Inter;src:url('/inter.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;background:#040912;color:#edf4fb;--pad:clamp(28px,3.27vw,76px);--gap:clamp(22px,4vh,64px);--muted:#b0c0d4;--dim:#9dacc3;--tint:#83edd9;font:15px/1.45 Inter,-apple-system,system-ui,sans-serif;scrollbar-width:none;scroll-snap-type:y proximity}
+::-webkit-scrollbar{display:none}
+*{box-sizing:border-box}
+body,h1,h2,p,main{margin:0}
+body{overflow-anchor:none;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+svg{display:block;flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.symbols{position:absolute;width:0;height:0;overflow:hidden}
+.symbol{color:var(--tint);stroke:none}
+button,select{font:inherit;color:inherit;letter-spacing:inherit;line-height:inherit;cursor:pointer;appearance:none;border:0;background:none;padding:0;margin:0;pointer-events:auto}
+button{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:40px;transition:color 140ms}
+button:hover,.select:hover{color:white}
+button:focus-visible,.select:focus-within{outline:2px solid #84cdef;outline-offset:3px;border-radius:4px}
+h1:focus,h2:focus{outline:0}
+button:active{transform:scale(.97)}
+button:disabled{cursor:wait;opacity:.6}
+[hidden]{display:none!important}
+#depth{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#project::before,#project::after{display:block;content:"";height:var(--loop-space,0px)}
+section{position:relative;isolation:isolate;block-size:100svh;min-height:560px;scroll-snap-align:start;overflow:hidden}
+.cosmos{position:absolute;inset:0;cursor:grab;touch-action:pan-y pinch-zoom}
+.cosmos[data-target]{cursor:pointer}
+.cosmos.drag{cursor:grabbing}
+.cosmos canvas{display:block;width:100%;height:100%;pointer-events:none}
+header,footer{position:absolute;left:var(--pad);right:var(--pad);pointer-events:none;display:flex;justify-content:space-between;align-items:start;gap:20px;text-shadow:0 1px 6px #050913,0 1px 12px #040913}
+header{top:var(--gap)}
+footer{bottom:var(--gap);align-items:end}
+.heading{max-width:31vw}
+.goal-select{align-items:baseline;gap:6px}
+.goal-select span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.goal-select svg{width:12px;height:12px;transform:translateY(.14em)}
+.where,.tools,.controls,.legend,.legend span,.zoom,.turn,.select{display:flex;align-items:center}
+.where{gap:9px;min-height:20px;font-weight:490;font-size:clamp(12px,1vw,18px);letter-spacing:-.018em;color:#d4dfe9}
+.where>svg{width:1.22em;height:1.22em;color:var(--tint)}
+.select{position:relative;pointer-events:auto;cursor:pointer;gap:5px;max-width:100%}
+.select span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.where .select{max-width:16vw}
+.select svg{width:14px;height:14px;color:#93a8bc}
+.select select{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
+.status{font-weight:450;color:var(--dim);white-space:nowrap}
+.settings{pointer-events:auto;display:grid;place-items:center;color:#afc4d4;width:26px;height:26px}
+.settings:hover,.settings:focus-visible,#fallback{color:var(--tint)}
+.section-source{color:var(--dim);font-weight:430}
+.slash{font-weight:330;color:#63778d}
+.stale .status{color:#f0b068}
+h1,h2{font-size:clamp(24px,2.14vw,44px);letter-spacing:-.046em;line-height:1.1;font-weight:540;margin:.31em 0 0}
+.objective{font-size:clamp(12px,.99vw,18px);line-height:1.38;margin:.53em 0 0;letter-spacing:-.012em;color:#aabbd0;max-width:min(33ch,20vw);text-wrap:balance;overflow-wrap:anywhere}
+.tools{gap:22px;color:var(--muted);font-size:clamp(12px,1.01vw,18px);letter-spacing:-.015em}
+.tools .stop{width:36px;height:38px;margin-right:-8px}
+.tools .stop svg{width:21px;height:21px}
+.tools .position{font-variant-numeric:tabular-nums;font-size:.94em;letter-spacing:.024em}
+.position b{font-weight:510;color:var(--tint)}
+.sync{color:#a8bbcf;gap:8px;white-space:nowrap}
+.sync:before{content:'';width:6px;height:6px;border:1px solid #a8bbcf;border-radius:50%;box-sizing:border-box}
+.online .sync:before{background:var(--tint);border-color:var(--tint)}
+.stale .sync:before{background:#ffc36a;border-color:#ffc36a}
+.words{display:flex;flex-direction:column;align-items:flex-start;gap:9px;max-width:min(47vw,66ch)}
+.outcome{max-width:56ch;text-wrap:pretty;letter-spacing:-.018em;font-size:clamp(14px,1.12vw,21px);font-weight:450;line-height:1.49;color:#e3ebf7}
+.legend{font-size:clamp(12px,.906vw,17px);font-weight:455;gap:19px;color:var(--muted);letter-spacing:-.013em;max-width:100%;min-height:20px}
+.legend span{gap:6px}
+.legend svg{width:14px;height:14px}
+.legend .waiting{color:#ffba73}
+.legend .return{width:21px;height:21px;color:#ffa181}
+.legend .invoke{color:#c5d9eb;gap:4px;min-height:20px}
+.legend .invoke:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.legend .select{max-width:43vw}
+.controls{gap:clamp(16px,2vw,38px);font-size:clamp(13px,1.04vw,19px);font-weight:475;color:#c3cfe1;letter-spacing:-.012em}
+.turn{gap:7px}.turn strong{font-weight:475}.cosmos.zoomed{touch-action:pinch-zoom}
+.turn svg{width:1.35em;height:1.35em}
+.zoom{font-variant-numeric:tabular-nums;color:#d8e2f0}
+.zoom button{min-width:34px}
+.zoom .reset{min-width:53px;font-size:.92em}
+.forward{color:#f2f7fd;font-weight:530}
+.forward svg{color:var(--tint);transition:transform .25s cubic-bezier(.21,.8,.3,1)}
+.forward:hover svg{transform:translateY(3px)}
+.empty{position:relative;box-sizing:border-box;display:grid;gap:15px;justify-items:start;max-width:500px;margin:23vh auto;padding:32px}
+.empty p{color:var(--muted)}
+.empty button{color:var(--tint);min-height:44px}
+.sr{clip-path:inset(50%);width:1px;height:1px;position:absolute;overflow:hidden;white-space:nowrap}
+#notice{position:fixed;left:50%;transform:translateX(-50%);bottom:7.9rem;color:#f0f6ff;background:#0d1924;max-width:85%;font-size:14px;padding:8px 14px;border-radius:6px}
+@media(max-width:1150px){.turn{display:none}.controls{gap:17px}.tools{gap:15px}.words{gap:5px}.legend{gap:13px}.objective{font-size:12px}}
+@media(max-height:730px) and (orientation:landscape){:root{--gap:18px;--pad:27px}.outcome{font-size:13px}.objective{font-size:12px}.legend{font-size:12px}.words{gap:3px}h1,h2{font-size:23px}.where{font-size:12px}}
+@media(max-aspect-ratio:11/10),(max-width:899px){
+  :root{--pad:clamp(18px,5vw,32px);--gap:clamp(23px,3.6vh,42px)}
+  section{block-size:max(100svh,calc(min(141vw,1060px) + 277px))}
+  .heading{max-width:75vw}
+  .where{font-size:13px;gap:7px}
+  .where .select{max-width:34vw}
+  .objective{font-size:13px;max-width:80vw;margin-top:6px}
+  h1,h2{font-size:clamp(24px,5.8vw,35px);margin-top:8px}
+  .tools{gap:9px;align-items:flex-start}
+  .tools .stop{margin-top:-10px}
+  .tools .sync{display:none}
+  .stale .tools .sync{display:inline-flex;margin-top:-10px;color:#ffd096;font-size:12px}
+  .stale .tools .position,.stale .where .status,.stale .where .slash{display:none}
+  .stale .where .select{max-width:40vw}
+  .settings{height:20px;width:20px}
+  .settings svg{width:16px}
+  .tools .position{font-size:12px;margin-top:2px;white-space:nowrap}
+  footer{flex-direction:column;align-items:stretch;gap:7px;bottom:calc(var(--gap)*.55 + env(safe-area-inset-bottom))}
+  .words{max-width:100%;gap:8px}
+  .outcome{font-size:clamp(14px,3.6vw,18px);text-wrap:pretty;line-height:1.37;max-width:none}
+  .legend,.legend .select{max-width:100%}
+  .controls{justify-content:space-between;font-size:14px}
+  .zoom button{min-width:36px}
+  .zoom .reset{min-width:48px}
+  .legend{font-size:12px;gap:12px}
+  .legend span{gap:4px}
+  .legend .invoke{margin-left:2px}
+  .status{font-size:12px}
+}
+@media(max-width:374px){.section-source{display:none}.legend,.where,.status{font-size:11px}.legend{gap:10px}.legend span{gap:3px}.tools .position{display:none}.objective{max-width:85vw}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important}}
+
+/*
+Inter Variable — https://github.com/rsms/inter
+Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION AND CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+Lobe Icons — https://github.com/lobehub/lobe-icons
+MIT License
+
+Copyright (c) 2023 LobeHub
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/

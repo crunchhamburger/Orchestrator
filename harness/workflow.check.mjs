@@ -1,0 +1,15 @@
+import { readFileSync,writeSync } from 'node:fs';
+import { createContext, SourceTextModule,runInContext } from 'node:vm';
+const cases=JSON.parse(readFileSync(0,'utf8'));
+const context=createContext(Object.create(null),{codeGeneration:{strings:false,wasm:false}});
+const load=name=>new SourceTextModule(readFileSync('connected/'+name+'.js','utf8'),{identifier:name,context});
+const mod=load('workflow'),decision=load('decision');
+if(mod.moduleRequests.length!==1||mod.moduleRequests[0].specifier!=='./decision.js'||decision.moduleRequests.length)throw Error('Import ./decision.js only.');
+decision.linkRequests([]);mod.linkRequests([decision]);mod.instantiate();
+await mod.evaluate({timeout:400});
+if(Object.keys(mod.namespace).join()!=='workflow'||typeof mod.namespace.workflow!=='function')throw Error('Expected the named workflow export.');
+context.callWorkflow=mod.namespace.workflow;
+context.serialized=JSON.stringify(cases);
+const data=runInContext('JSON.stringify(JSON.parse(serialized).map(([job,device])=>callWorkflow(job,device)))',context,{timeout:800});
+if(typeof data!=='string'||data.length>30000)throw Error('Invalid workflow result.');
+writeSync(1,data);

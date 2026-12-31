@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#081216">
+  <title>Agent Office</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/office.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main id="entry">
+    <section>
+      <img width="44" height="44" src="/mark.svg" alt="">
+      <h1>Agent Office</h1>
+      <p id="connection" role="status">Connecting to this Mac…</p>
+      <div id="pairing" hidden>
+        <output id="pair-code"></output>
+        <p>Open <b>Agent Office</b> in your Applications folder to sign in. You can also ask ChatGPT to pair this browser using the code above.</p>
+        <button id="pair-retry" class="plain">Check connection</button>
+      </div>
+    </section>
+  </main>
+  <div id="desk" hidden>
+    <div id="veil" hidden></div>
+    <nav id="left" aria-label="Work">
+      <div class="logo"><img width="27" height="27" src="/mark.svg" alt="">Agent Office<button class="square" data-action="sidebar" aria-label="Hide tasks" title="Hide tasks" data-icon="panel"></button></div>
+      <div class="nav-block">
+        <button class="link" id="back-office" data-action="office" hidden><span data-icon="boxes"></span>Back to Office</button>
+        <button class="primary" data-action="new" aria-keyshortcuts="N"><span data-icon="plus"></span>New task<kbd aria-hidden="true">N</kbd></button>
+        <label class="search"><span data-icon="search"></span><input id="query" autocomplete="off" type="search" aria-label="Find tasks" placeholder="Find tasks"><kbd>⌘ K</kbd></label>
+        <button class="link" data-action="agents" aria-label="Agents"><span data-icon="boxes"></span>Agents<span class="nav-detail" id="online-count"></span></button>
+        <button class="link" data-action="fleet"><span data-icon="branch"></span>Fleet</button>
+        <button class="link" data-action="rules" aria-label="Instructions"><span data-icon="layers"></span>Instructions<span class="nav-detail" id="rule-count"></span></button>
+        <button class="link" data-action="usage" aria-label="Usage"><span data-icon="gauge"></span>Usage<span class="nav-detail" id="session-small"></span></button>
+      </div>
+      <div class="section-title"><h2>Tasks</h2><select id="filter" aria-label="Filter tasks">
+        <option value="">All</option><option value="active">Active</option><option value="attention">Needs you</option><option value="verified">Verified</option><option value="reported">Reports</option><option value="archived">History</option>
+      </select></div>
+      <div id="tasks" tabindex="-1"></div>
+      <footer>
+        <button data-action="devices" class="link device"><span data-icon="server"></span><span><strong id="host">Host</strong><small id="devices">Checking connection</small></span><span data-icon="right"></span></button>
+      </footer>
+    </nav>
+    <main id="focus">
+      <header id="bar">
+        <button class="square" data-action="sidebar" aria-label="Show tasks" title="Show tasks" data-icon="panel" id="open-side"></button>
+        <div id="path"></div>
+        <div class="bar-tools">
+          <button class="plain" data-action="dispatch" id="dispatch"></button>
+          <button class="square" data-icon="theme" data-action="themes" title="Background" aria-label="Background"></button>
+          <button class="square" data-icon="inspector" data-action="details" id="info" title="Task details" aria-label="Task details"></button>
+        </div>
+      </header>
+      <div id="lost" role="alert" hidden></div>
+      <div id="workspace">
+        <section id="stage" aria-label="Agent Office">
+          <canvas id="c" aria-hidden="true"></canvas>
+          <div class="stage-mode">
+            <div class="segment"><button data-action="space" aria-pressed="true"><span data-icon="branch"></span>Office</button><button data-action="timeline" aria-pressed="false"><span data-icon="list"></span>Timeline</button></div>
+          </div>
+          <div id="field">
+            <div id="map" aria-label="Task handoff"></div>
+          </div>
+          <div id="log" hidden></div>
+          <footer id="stage-tools">
+            <div class="compact">
+              <button class="square" data-action="prev" data-icon="up" title="Newer task" aria-label="Newer task"></button>
+              <span id="page"></span>
+              <button class="square" data-action="next" data-icon="down" title="Older task" aria-label="Older task"></button>
+            </div>
+            <div class="compact zoom">
+              <button class="square" data-action="minus" data-icon="minus" title="Zoom out" aria-label="Zoom out"></button>
+              <button id="zoom" data-action="fit" title="Fit to view">100%</button>
+              <button class="square" data-action="plus" data-icon="plus" title="Zoom in" aria-label="Zoom in"></button>
+              <button class="square" data-action="fit" data-icon="fit" title="Center view" aria-label="Center view"></button>
+            </div>
+          </footer>
+        </section>
+        <aside id="inspector" aria-label="Task details">
+          <div id="inspector-head"></div>
+          <div id="tabs" role="tablist" aria-label="Task information"><button role="tab" data-tab="summary">Overview</button><button role="tab" data-tab="proof">Evidence</button><button role="tab" data-tab="brief">Brief</button></div>
+          <div id="inspector-body" role="tabpanel" tabindex="0"></div>
+          <footer id="actions"></footer>
+        </aside>
+      </div>
+    </main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-title"><h2 id="dialog-title"></h2><button class="square" data-action="dismiss" aria-label="Close" data-icon="close"></button></div>
+    <div id="dialog-content"></div>
+  </dialog>
+  <div id="notice" role="status" hidden></div>
+  <noscript>Turn on JavaScript to use Agent Office.</noscript>
+</body>
+</html>

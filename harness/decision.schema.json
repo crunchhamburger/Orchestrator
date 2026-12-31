@@ -1,0 +1,10 @@
+{
+  "type":"object",
+  "properties":{
+    "recommendation":{"type":"string"},
+    "tradeoff":{"type":"string"},
+    "experiment":{"type":"string"}
+  },
+  "required":["recommendation","tradeoff","experiment"],
+  "additionalProperties":false
+}

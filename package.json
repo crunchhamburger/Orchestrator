@@ -1,0 +1,21 @@
+{
+  "name": "agent-office",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.14"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "office": "node bin/office.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "node bin/doctor.mjs",
+    "backup": "node bin/backup.mjs",
+    "demo": "node agent-office/server.mjs --demo"
+  },
+  "devDependencies": {
+    "@playwright/mcp": "0.0.88",
+    "@playwright/test": "1.66.1"
+  }
+}

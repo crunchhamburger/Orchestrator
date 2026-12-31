@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Agent Office</title>
+<meta name="claude:search" content="Shows AI coding agents as a dark 3D space. Each session is a group of boxes on a road through a valley: the request, the orchestrator, its helpers, a question for you. Scroll to fly from one session to the next, open a box to read its job, what it does right now, how it got there and the best next test. A map shows all sessions, and a list has everything as text.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--side:clamp(256px,18.5vw,308px);--strip:0px;--ink:#f1f7f9;--mute:#9fb5bd;--line:#a7dfea2e;--panel:#04131a;--acc:#7fe3ee;--bad:#ff8577;--idle:#c3d3d9;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#02070b;color:var(--ink);font:14px/1.4 -apple-system,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;cursor:default}
+[hidden]{display:none!important}::selection{background:var(--acc);color:#04131a}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}#c.over{cursor:pointer}#c.drag{cursor:grabbing}.blank #c{cursor:default}
+#lead{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#lead line{stroke:#ffd9d2;stroke-opacity:.75;stroke-width:1}
+
+/* sessions */
+aside{position:fixed;inset:0 auto 0 0;width:var(--side);display:flex;flex-direction:column;padding:22px 14px 14px;background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 90%,transparent),color-mix(in srgb,var(--panel) 72%,transparent));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-right:1px solid var(--line);z-index:5}
+h1{font-size:21px;font-weight:600;letter-spacing:-.3px;display:flex;align-items:center;gap:13px;padding:0 10px 20px}h1 svg{width:34px;height:34px;stroke-width:1;color:var(--acc)}
+aside h2{font-size:12.5px;font-weight:500;color:var(--mute);padding:0 11px 8px}
+nav{flex:1;overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#ffffff30 transparent;margin:0 -4px;padding:0 4px}
+.s{display:grid;grid-template-columns:9px 1fr;column-gap:14px;width:100%;padding:7px 11px;border-radius:9px;margin-bottom:3px}
+.s b,.tree span{overflow-wrap:anywhere}.s b{font-weight:550;font-size:15px;letter-spacing:-.1px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.s small{grid-column:2;font-size:12.5px;color:var(--mute)}.s small em{font-style:normal;color:var(--t)}
+.s:hover{background:#bfefff12}.s[aria-current=true]{background:color-mix(in srgb,var(--acc) 19%,transparent)}
+.d{width:8px;height:8px;border-radius:50%;background:var(--t,var(--idle));align-self:center}
+.tree{margin:2px 0 10px 15px;border-left:1px solid #9bcfdb4d}
+.tree button{position:relative;display:flex;justify-content:space-between;gap:8px;width:100%;padding:3px 8px 3px 20px;font-size:13.5px;color:#cfdde2;border-radius:0 6px 6px 0}.tree button::before{content:"";position:absolute;left:0;top:50%;width:11px;height:1px;background:#9bcfdb4d}
+.tree button:hover,.tree button[aria-pressed=true]{color:#fff;background:#bfefff12}.tree em{font-style:normal;font-size:12px;color:var(--t,var(--mute));white-space:nowrap}
+.tree .alone{color:var(--mute)}
+#ask{margin-top:12px;padding:12px 13px;border-radius:10px;border:1px solid #f3f8faa8;background:#f3f8fa17;width:100%;font-weight:600;overflow-wrap:anywhere}
+#ask span{display:block;color:#d3e0e5;font-size:12.5px;font-weight:450;margin-bottom:2px}#ask:hover{background:#f3f8fa26}
+#todo,#older{margin-top:6px;padding:7px 11px;border-radius:8px;font-size:13.5px;color:#cfdde2}#older{margin-top:0;color:var(--mute)}#todo:hover,#older:hover{background:#bfefff12;color:#fff}
+#foot{padding:12px 4px 0 11px;color:var(--mute);font-size:12.5px}#src{display:block;text-wrap:pretty}#foot div{display:flex;flex-wrap:wrap;gap:2px;margin:6px 0 0 -8px}
+#foot button{padding:6px 8px;border-radius:7px;color:var(--mute);font-size:13px}#foot button:hover,#foot button[aria-pressed=true]{color:var(--ink);background:#bfefff14}
+
+/* controls */
+.p{background:color-mix(in srgb,var(--panel) 80%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid #b4e6ef45}
+#top{position:fixed;right:24px;top:calc(22px + var(--strip));display:flex;gap:12px;z-index:4}
+#mode{display:flex;border-radius:12px;padding:0}#mode button{padding:7px 0;width:72px;text-align:center;font-weight:500;border-radius:11px;color:#cbdadf}#mode button[aria-pressed=true]{background:#a9d3dc42;color:#fff;box-shadow:inset 0 0 0 1px #cdf3fa45}
+#look{width:36px;height:36px;display:grid;place-items:center;border-radius:11px}#look:hover{background:#20404a}
+#looks{position:fixed;right:24px;top:calc(66px + var(--strip));z-index:6;border-radius:11px;padding:5px;width:150px}#looks button{display:flex;gap:10px;align-items:center;width:100%;padding:8px 10px;border-radius:7px}#looks button:hover{background:#bfefff14}#looks button[aria-checked=true]{background:#a9d3dc2e}#looks i{width:14px;height:14px;border-radius:50%;border:1px solid #ffffff55}
+.bar{position:fixed;left:calc((100% + var(--side))/2);bottom:22px;transform:translateX(-50%);display:flex;align-items:center;border-radius:15px;padding:4px;z-index:4;white-space:nowrap}
+.bar button{display:flex;align-items:center;gap:10px;padding:8px 17px;border-radius:11px;font-weight:500}.bar button:hover{background:#bfefff14}.bar button[aria-pressed=true]{background:#a9d3dc38}
+.accept[aria-disabled=true]{color:var(--mute);cursor:default}
+.bar hr{width:1px;height:18px;border:0;background:#b4e6ef45;margin:0 3px}.bar span{padding:0 12px;color:#cfdde2;font-variant-numeric:tabular-nums}.bar button span{padding:0;color:inherit}
+/* what you can do with one agent: beside the bar of the open box, or above it when there is no room */
+#deeds{left:calc((100% + var(--side))/2 + var(--half,160px));transform:none}#deeds.over{left:calc((100% + var(--side))/2);transform:translateX(-50%);bottom:calc(22px + var(--bar,54px))}
+#hint{position:fixed;left:calc((100% + var(--side))/2);bottom:78px;transform:translateX(-50%);font-size:13px;color:#cfdde2;padding:3px 10px;border-radius:7px;background:#02090dbb;pointer-events:none;opacity:0;transition:opacity .3s ease-out;white-space:nowrap;max-width:calc(100% - var(--side) - 24px);overflow:hidden;text-overflow:ellipsis;z-index:3}
+#review{position:fixed;left:0;top:0;display:flex;align-items:center;gap:11px;padding:9px 15px;border-radius:9px;font-weight:500;font-size:15px;white-space:nowrap;z-index:2;border-color:#ffc9c166}#review:hover{background:#2a1517}#review .d{--t:var(--bad)}
+#tip{position:fixed;left:0;top:0;padding:8px 12px;border-radius:9px;font-size:13px;pointer-events:none;max-width:270px;overflow-wrap:anywhere;z-index:4}#tip b{display:block;font-weight:600;font-size:14px}#tip span{color:var(--t,var(--mute))}
+.pin{position:fixed;left:0;top:0;z-index:2;border-radius:9px;padding:8px 13px;max-width:186px;font-size:13px}.pin b{display:block;font-weight:600;font-size:14px;line-height:1.25}.pin small{font-size:12.5px;color:var(--t,var(--mute))}.pin u{display:block;text-decoration:none;color:var(--acc);font-size:12.5px}
+.pin:hover{background:#17343d}.pin[aria-current=true]{border-color:var(--acc)}
+.layer{position:fixed;left:0;top:0;font-size:13px;color:#cfdde2;pointer-events:none;white-space:nowrap;z-index:1;text-shadow:0 1px 6px #000}
+#menu{position:fixed;left:14px;top:calc(22px + var(--strip));width:40px;height:36px;border-radius:11px;place-items:center;z-index:6;display:none}#menu i{position:absolute;right:-3px;top:-3px;width:10px;height:10px;border-radius:50%;background:#f3f8fa}
+
+/* what an agent did, beside its open box */
+#log{position:fixed;right:24px;top:calc(74px + var(--strip));bottom:calc(86px + var(--low,0px));width:min(372px,calc(100% - var(--side) - 48px));overflow:auto;padding:18px 20px 22px;border-radius:14px;background:var(--panel);z-index:5;-webkit-user-select:text;user-select:text;scrollbar-width:thin;scrollbar-color:#ffffff30 transparent}
+#log:focus{outline:none}#log h2{font-size:16px;font-weight:600}#log h3{font-size:12.5px;font-weight:500;color:var(--mute);margin:20px 0 8px}#log p{margin-top:8px;color:#cfdde2;overflow-wrap:anywhere}
+#log img{display:block;width:100%;border-radius:8px;border:1px solid var(--line)}
+.did{list-style:none;padding:0}.did li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;padding:7px 0;border-top:1px solid var(--line)}.did time{color:var(--mute);font-size:12.5px;line-height:1.55;font-variant-numeric:tabular-nums;grid-row:span 2;min-width:58px}.did b{font-weight:550;color:var(--t,var(--ink))}.did span{color:var(--mute);overflow-wrap:anywhere}.did span:empty{display:none}
+
+/* what you see may be old: a white line at the top, and no colours */
+#bad{position:fixed;inset:0 0 auto var(--side);z-index:8;padding:10px 24px;background:#f3f8fa;color:#071015;font-weight:500;font-size:13.5px;text-wrap:pretty}
+.late #c,.late #lead,.late #pins,.late nav,.late #review,.late #text section{filter:grayscale(1)}
+
+/* the same work as plain text */
+#text{position:fixed;inset:var(--strip) 0 0 var(--side);overflow:auto;padding:0 40px 90px;scroll-padding:84px 0 24px;background:var(--panel);z-index:7;-webkit-user-select:text;user-select:text}
+#text h2{position:sticky;top:0;z-index:1;margin:0 -40px 4px;padding:26px 40px 11px;font-size:22px;font-weight:600;background:var(--panel)}#text h2:focus,#text h3:focus{outline:none}
+#text>p{color:var(--mute);margin-bottom:22px;max-width:75ch}#text h3{font-size:16px;font-weight:600;margin:26px 0 8px;overflow-wrap:anywhere}#text h4{font-size:12.5px;font-weight:600;color:var(--mute);margin:16px 0 6px}
+#text section>p{color:var(--mute);margin-bottom:10px}#text section>p em{font-style:normal;color:var(--t)}
+#text details{border-top:1px solid var(--line)}#text summary{padding:8px 2px;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 90px 120px;gap:14px;list-style:none;overflow-wrap:anywhere}#text summary::-webkit-details-marker{display:none}#text summary:hover{background:#bfefff0d}#text summary i{font-style:normal;color:var(--mute)}#text summary em{font-style:normal;color:var(--t)}
+#text summary b{font-weight:550}#text summary>b,#text summary>span{padding-left:23px}#text summary b::before{content:"";display:inline-block;width:6px;height:6px;margin:0 12px 2px -20px;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}#text details[open]>summary b::before{transform:rotate(45deg)}
+#text summary span span{color:var(--mute);margin-left:8px}
+#text details details{margin-left:20px}#text dl{display:grid;grid-template-columns:140px minmax(0,60ch);gap:6px 18px;padding:8px 2px 16px 23px}#text dt{color:var(--mute)}#text dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}#text ol:not(.did){padding-left:20px;margin-top:4px}#text strong{font-weight:600;color:var(--t)}
+#text details details>p,#text .did{margin:4px 2px 14px 23px;max-width:75ch}
+#text .go{display:inline-block;margin:0 0 16px 23px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;color:var(--acc);text-decoration:none}#text .go+.go{margin-left:8px}#text .go:hover,#shut:hover{background:#bfefff14}
+#shut{position:fixed;right:24px;top:calc(22px + var(--strip));padding:8px 16px;border-radius:9px;z-index:2}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:pre-line}
+
+/* The window of the Mac app has no title bar: the picture begins at its top, with the three window buttons over the sidebar. */
+#grip{display:none}.app #grip{display:block;position:fixed;inset:0 0 auto;height:52px;z-index:1}.app aside{padding-top:50px}
+
+@media(max-width:860px){:root{--side:0px}aside{width:286px;transform:translateX(-100%);padding-top:calc(70px + var(--strip));background:var(--panel);z-index:8;visibility:hidden}body.menu aside{transform:none;visibility:visible}#menu{display:grid;z-index:9}#bad{z-index:10}
+ .app #menu{left:92px;top:calc(9px + var(--strip))}.app #top{top:calc(9px + var(--strip))}.app #looks{top:calc(53px + var(--strip))}.app aside{padding-top:calc(70px + var(--strip))}.app #bad{padding-left:92px}
+ .bar{flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 20px);bottom:14px}.bar button{padding:8px 11px}#steps hr{display:none}.pin{max-width:130px}#log{right:12px;width:calc(100% - 24px);bottom:calc(74px + var(--low,0px))}#deeds.over{bottom:calc(14px + var(--bar,54px))}
+ #text{padding:0 20px 90px}#text h2{margin:0 -20px 4px;padding:27px 104px 13px 68px;font-size:18px}.app #text h2{padding-left:146px}#text summary{grid-template-columns:minmax(0,1fr) 100px;row-gap:0}#text summary i{display:block;grid-area:2/1;padding-left:23px}#text dl{grid-template-columns:minmax(0,1fr);gap:2px}#text dd{margin-bottom:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="c" tabindex="0" aria-label="Your sessions as groups of boxes in a valley. Up and down arrows change the session. Left and right arrows pick a box, Enter opens it. The List button has everything as text."></canvas>
+<svg id="lead" aria-hidden="true"><line id="leash" hidden></line></svg>
+<div id="grip"></div>
+<div id="pins"></div>
+<button id="review" class="p" type="button" hidden><i class="d"></i><span></span></button>
+<div id="tip" class="p" hidden></div>
+<button id="menu" class="p" type="button" aria-label="Sessions"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i hidden></i></button>
+<aside><h1><svg class="i" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1.500 29 8.700v14.600L16 30.500 3 23.300V8.700ZM3 8.700l13 7.200 13-7.200M16 15.900v14.600"/></svg>Agent Office</h1>
+<h2 id="heads">Sessions</h2><nav id="list" aria-label="Sessions"></nav>
+<button id="ask" type="button" hidden></button><button id="todo" type="button" hidden title="Go to each of them in turn (N)"></button><button id="older" type="button" hidden title="Asked more than 12 hours ago, so they no longer call you. Go to each of them in turn"></button>
+<div id="foot"><span id="src"></span><div><button id="play" type="button" aria-pressed="false" title="Show how work is handed over. This is a simulation." hidden>Play handoff</button><button id="astext" type="button" aria-pressed="false" title="All sessions and helpers as text (L)">List</button></div></div></aside>
+<div id="top"><div id="mode" class="p" role="group" aria-label="View"><button id="space" type="button" aria-pressed="true">Space</button><button id="map" type="button" aria-pressed="false" title="All sessions from above (M)">Map</button></div>
+<button id="look" class="p" type="button" aria-label="Background" aria-haspopup="menu" aria-expanded="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 3.500v17M12 7.500h7M12 12h8.500M12 16.500h7"/></svg></button></div>
+<div id="looks" class="p" role="menu" aria-label="Background" hidden></div>
+<div id="hint"></div>
+<div id="tools" class="bar p"><button id="orbit" type="button" aria-pressed="false" title="Drag turns the view around this session (O)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 9.500C19 6 15.800 4 12 4 7 4 3.500 7.600 3.500 12M3.500 14.500C5 18 8.200 20 12 20c5 0 8.500-3.600 8.500-8M20.500 4.800v4.700h-4.700M3.500 19.200v-4.700h4.700"/></svg>Orbit</button><hr><button id="expand" type="button" aria-pressed="false" title="Pull the layers apart (E)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 9-4.500L21 8l-9 4.500ZM3 12l9 4.500 9-4.500M3 16l9 4.500 9-4.500"/></svg><span>Expand</span></button><hr><button id="recenter" type="button" title="Back to the usual view (R)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>Recenter</button></div>
+<div id="steps" class="bar p" role="group" aria-label="Open box" hidden><button id="back" type="button">Previous</button><span id="count"></span><button id="next" type="button">Next</button><hr id="end"><button id="close" type="button">Close</button></div>
+<div id="deeds" class="bar p" role="group" aria-label="This agent" hidden><button id="activity" type="button" aria-pressed="false">Activity</button><button id="accept" class="accept" type="button" hidden></button></div>
+<section id="log" class="p" aria-label="Activity" tabindex="-1" hidden></section>
+<p id="bad" role="status" hidden></p>
+<div id="say" class="sr" aria-live="polite"></div>
+<section id="text" hidden aria-label="All sessions as text"></section>
+<script src="model.js" defer></script><script src="sample.js" defer></script><script src="layout.js" defer></script><script src="draw.js" defer></script><script src="space.js" defer></script><script src="overlay.js" defer></script><script src="records.js" defer></script><script src="list.js" defer></script><script src="panel.js" defer></script><script src="live.js" defer></script>
+</body></html>

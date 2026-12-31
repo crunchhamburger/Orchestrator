@@ -1,0 +1,10 @@
+{
+  "type":"object",
+  "properties":{
+    "verdict":{"type":"string","enum":["accept","revise","uncertain"]},
+    "reason":{"type":"string"},
+    "critical":{"type":"array","items":{"type":"string"}}
+  },
+  "required":["verdict","reason","critical"],
+  "additionalProperties":false
+}

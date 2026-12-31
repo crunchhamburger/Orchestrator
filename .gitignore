@@ -1,0 +1,16 @@
+.local/
+.codex/config.toml
+*.key
+*.pem
+*.pfx
+sandbox/
+node_modules/
+.env*
+.DS_Store
+*.sqlite*
+*.log
+playwright-report/
+test-results/
+
+.codex/
+.impeccable/

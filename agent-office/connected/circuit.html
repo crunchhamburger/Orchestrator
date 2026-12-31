@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>Return Circuit · Agent Office</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/space/circuit.css">
+</head><body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
+  <symbol id="logo" viewBox="0 0 24 24"><path d="M12 4 4 18h16L12 4Zm0 0v9m-8 5 8-5 8 5" stroke="currentColor" stroke-width="1.6" fill="none" opacity=".7"/><g fill="currentColor"><circle cx="12" cy="4" r="2.7"/><circle cx="4" cy="18" r="2.7"/><circle cx="20" cy="18" r="2.7"/><circle cx="12" cy="13" r="1.95"/></g></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 2v19m-7-7 7 7 7-7"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M12 22V3M5 10l7-7 7 7"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14" stroke-width="2.8"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="wait" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 8v8m5-8v8"/></symbol>
+  <symbol id="loop" viewBox="0 0 24 24"><path d="M1 12h17" stroke-dasharray="3 3"/><path d="m15 8 5 4-5 4"/></symbol>
+  <symbol id="caret" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+  <symbol id="move" viewBox="0 0 24 24"><path d="M3 12h18M12 3v18M3 12l3-3m-3 3 3 3m15-3-3-3m3 3-3 3M12 3 9 6m3-3 3 3m-3 15-3-3m3 3 3-3"/></symbol>
+</svg>
+<canvas id="depth" aria-hidden="true"></canvas>
+<div class="empty" id="empty">
+  <h1>Return Circuit</h1>
+  <p id="state" role="status">Reading the project’s saved evidence…</p>
+  <button type="button" data-action="update" hidden>Check again</button>
+  <a id="fallback" href="/" hidden>Open Office controls</a>
+</div>
+<main id="project" aria-label="Project workflow" hidden>
+ <section aria-labelledby="map">
+  <div class="cosmos"><canvas aria-hidden="true"></canvas></div>
+  <header>
+   <div class="heading">
+    <div class="where"><svg class="symbol"><use href="#logo"/></svg>
+     <label class="select"><span id="projectText"></span><svg><use href="#caret"/></svg><select id="projectSelect" aria-label="Project"></select></label>
+     <span class="slash">/</span><span class="status"></span>
+     <a class="settings" hidden title="Office settings" aria-label="Office settings" href="/office?view=settings"><svg viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h5m4 0h9"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></a>
+    </div>
+    <h1 id="map" tabindex="-1">Return Circuit</h1>
+    <label class="select objective goal-select"><span id="goal"></span><svg><use href="#caret"/></svg><select id="quickSelect" aria-label="Assignment in this project"></select></label>
+   </div>
+   <div class="tools"></div>
+  </header>
+  <div class="access sr"></div>
+  <footer>
+    <div class="words"><p class="outcome" id="nextStep"></p>
+     <div class="legend"><span><svg class="waiting"><use href="#wait"/></svg>Waiting</span><span><svg class="return"><use href="#loop"/></svg>If rejected</span>
+     <button data-action="cmux" class="invoke">Open in cmux <svg><use href="#external"/></svg></button></div>
+    </div>
+    <div class="controls"></div>
+  </footer>
+ </section>
+ <section aria-labelledby="room">
+  <div class="cosmos"><canvas aria-hidden="true"></canvas></div>
+  <header><div class="heading">
+   <button data-action="top" class="where"><svg><use href="#up"/></svg>Return Circuit</button>
+   <h2 id="room" tabindex="-1">Agent Room</h2>
+   <p class="objective" id="roomTitle"></p>
+  </div><div class="tools"></div></header>
+  <div class="access sr"></div>
+  <footer>
+   <div class="words"><p class="outcome" id="decisionNote"></p>
+    <div class="legend"><span id="roomCost"></span></div>
+   </div>
+   <div class="controls"></div>
+  </footer>
+ </section>
+ <section aria-labelledby="run">
+  <div class="cosmos"><canvas aria-hidden="true"></canvas></div>
+  <header><div class="heading">
+   <button data-action="top" class="where"><svg><use href="#up"/></svg>Return Circuit</button>
+   <h2 id="run" tabindex="-1">Work & review</h2>
+   <p class="objective" id="clock"></p>
+  </div><div class="tools"></div></header>
+  <div class="access sr"></div>
+  <footer>
+    <div class="words"><p class="outcome" id="runSummary"></p>
+     <div class="legend"><label class="select"><span id="taskText">Assignment</span><svg><use href="#caret"/></svg><select id="taskSelect" aria-label="Coding assignment"></select></label></div>
+    </div>
+    <div class="controls"></div>
+  </footer>
+ </section>
+ <section aria-labelledby="proof">
+  <div class="cosmos"><canvas aria-hidden="true"></canvas></div>
+  <header><div class="heading">
+   <button data-action="top" class="where"><svg><use href="#up"/></svg>Return Circuit</button>
+   <h2 id="proof" tabindex="-1">Verification</h2>
+   <p class="objective" id="checked"></p>
+  </div><div class="tools"></div></header>
+  <div class="access sr"></div>
+  <footer>
+   <div class="words"><p class="outcome" id="deviceSummary"></p>
+    <div class="legend"><span id="evidenceId"></span><button data-action="chat" class="invoke">Discuss in ChatGPT <svg><use href="#external"/></svg></button></div>
+   </div>
+   <div class="controls"></div>
+  </footer>
+ </section>
+ <section aria-labelledby="files">
+  <div class="cosmos"><canvas aria-hidden="true"></canvas></div>
+  <header><div class="heading">
+   <button data-action="top" class="where"><svg><use href="#up"/></svg>Return Circuit</button>
+   <h2 id="files" tabindex="-1">Saved evidence</h2>
+   <p class="objective" id="attempt"></p>
+  </div><div class="tools"></div></header>
+  <div class="access sr"></div>
+  <footer>
+   <div class="words"><p class="outcome" id="fileSummary"></p>
+    <div class="legend"><span id="fileStamp"></span></div>
+   </div>
+   <div class="controls"></div>
+  </footer>
+ </section>
+</main>
+<div class="sr" id="announce" role="status"></div>
+<div id="notice" hidden role="status"></div>
+<script type="module" src="/space/circuitview.js"></script>
+</body></html>

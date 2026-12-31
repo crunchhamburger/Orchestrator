@@ -1,0 +1,113 @@
+import { strict as assert } from 'node:assert';
+import { chromium } from '@playwright/test';
+import { join } from 'node:path';
+import { readFileSync,writeFileSync } from 'node:fs';
+import { home,origin,privateDir } from '../src/paths.mjs';
+import { call } from '../src/rpc.mjs';
+import { digest } from '../src/ledger.mjs';
+import { scenario } from '../src/field.mjs';
+
+const before=await call({op:'status'});
+const start=Date.now();
+assert.ok(!before.running&&!before.probing&&before.devices.air?.connected);
+const {build,batches:sha}=before.devices.host;
+const job=before.jobs.find(j=>j.sha===sha&&j.status==='verified'&&j.kind==='module');
+assert.ok(job,'The M4 needs the installed planner and its review.');
+const sample=await call({op:'plan',...scenario});
+const [a,b,c]=sample.jobs.map(j=>j.estimates.claude);
+const capacity=Math.max(a+b,c);
+const browser=await chromium.launch({channel:'chrome',headless:true});
+const errors=[];
+const dir=privateDir(join(home,'checks','planner-'+build+'-'+start));
+const capture=async(page,name)=>{
+  const file=join(dir,name+'.png');
+  await page.screenshot({path:file});
+  return digest(readFileSync(file));
+};
+try{
+  const page=await browser.newPage({viewport:{width:1360,height:900},reducedMotion:'reduce'});
+  page.setDefaultTimeout(6000);page.on('pageerror',e=>errors.push(e.message));
+  const {ticket}=await call({op:'ticket',id:'check'});
+  await page.goto(origin+'/console#'+ticket);
+  await page.locator('#tasks [data-id="'+job.id+'"]').click();
+  await page.getByText('Read full brief').waitFor({state:'visible'});
+  const dialog=page.locator('dialog');
+  const press=label=>dialog.getByRole('button',{name:label,exact:true}).click();
+  const fill=(name,v)=>dialog.locator('[name="'+name+'"]').fill(String(v));
+  await page.locator('#left').getByRole('button',{name:'New task',exact:true}).click();
+  await press('Plan steps');
+  await fill('project',scenario.project);await fill('goal',scenario.goal);
+  await fill('steps',scenario.steps.map(s=>s.goal).join('\n'));
+  await fill('capacity',capacity);await press('Estimate groups');
+  await dialog.getByText('Group 2',{exact:true}).waitFor();
+  const groups=[];
+  for(const section of await dialog.locator('.block').all()){
+    const steps=[];
+    for(const kv of await section.locator('.kv').all()){
+      const title=await kv.locator('span').innerText();
+      if(!title.startsWith('Step '))continue;
+      const n=Number(title.slice(5));
+      assert.equal(await kv.locator('strong').innerText(),scenario.steps[n-1].title);
+      steps.push(n);
+    }
+    groups.push(steps);
+  }
+  assert.deepEqual(groups,[[1,2],[3]]);
+  assert.ok(await dialog.getByText('Save drafts').isVisible());
+  const screenshot=await capture(page,'ordered-groups');
+  await press('Edit steps');await fill('capacity',1);await press('Estimate groups');
+  const warnings=dialog.getByText(/exceeds the selected budget/);
+  await warnings.first().waitFor();
+  const oversized=await warnings.count();
+  assert.equal(oversized,3);
+  assert.equal(await dialog.getByText('Save drafts').count(),0);
+  const oversizeScreenshot=await capture(page,'oversized-steps');
+  await press('Close');
+  assert.deepEqual(errors,[]);
+  const after=await call({op:'status'});
+  assert.deepEqual(before.jobs.map(j=>j.id),after.jobs.map(j=>j.id));
+  assert.deepEqual(before.totals,after.totals);
+  const proof=await call({op:'fieldResult',id:job.id,build,sha,capacity,groups,oversized,created:0,calls:0,screenshot,oversizeScreenshot});
+  writeFileSync(join(dir,'measurement.json'),JSON.stringify({proof,observed:{at:start,screenshot,oversizeScreenshot}},null,2),{mode:0o600});
+  const checked=await call({op:'task',id:job.id});
+  assert.equal(checked.status,'verified');
+  assert.equal(checked.field.build,build);
+  console.log(proof.observation);
+  const usage=before.devices.host.usage;
+  assert.ok(usage,'Install the reviewed counter on the host first.');
+  const counter=before.jobs.find(j=>j.sha===usage&&j.status==='verified'&&j.kind==='module');
+  assert.ok(counter,'No verified receipt counter.');
+  const task=await call({op:'task',id:counter.id});
+  await page.locator('#tasks [data-id="'+task.id+'"]').click();
+  const original=page.locator('#inspector-body').getByText(/examples failed before the change/);
+  const failed=Number((await original.innerText()).split(' ')[0]);
+  assert.equal(failed,task.baselineCheck.match.filter(v=>v===false).length);
+  await page.getByRole('button',{name:'View usage by call'}).click();
+  await dialog.getByText('Usage by call',{exact:true}).waitFor();
+  const blocks=await dialog.locator('.block').all();
+  assert.equal(blocks.length,task.calls.length);
+  const observed=[];
+  for(const [i,block] of blocks.entries()){
+    const c=task.calls[i];
+    assert.equal(await block.locator('h3').innerText(),c.model);
+    const line=block.locator('.kv').filter({hasText:'Total tokens'});
+    const total=Number((await line.locator('strong').innerText()).replaceAll(',',''));
+    assert.equal(total,c.inputTokens+c.outputTokens+(c.cacheWrite??0)+(c.cacheRead??0));
+    assert.equal(total,c.totalTokens);
+    observed.push({provider:c.provider,total});
+  }
+  const receiptScreen=await capture(page,'usage-by-call');
+  await press('Close');
+  const end=await call({op:'status'});
+  assert.deepEqual(end.totals,before.totals);
+  assert.deepEqual(end.jobs.map(j=>j.id),before.jobs.map(j=>j.id));
+  assert.deepEqual(errors,[]);
+  const record=await call({op:'fieldResult',application:'receipts',id:task.id,build,sha:usage,observed,failed,created:0,calls:0,screenshot:receiptScreen});
+  const lookup=await call({op:'task',id:task.id});
+  assert.equal(lookup.status,'verified');
+  assert.equal(lookup.field.build,build);
+  assert.deepEqual(lookup.field.observed,observed);
+  writeFileSync(join(dir,'receipt-check.json'),JSON.stringify({record,observed,failed,receiptScreen},null,2),{mode:0o600});
+  console.log(record.observation);
+  console.log(dir);
+}finally{await browser.close()}
